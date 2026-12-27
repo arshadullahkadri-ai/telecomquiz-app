@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Learn</title>
+<style>
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{background:#0b1230;color:#eef1ff;font:17px/1.55 system-ui,sans-serif;color-scheme:dark;padding:16px 16px 110px}
+h1{font-size:1.6rem;margin-bottom:14px}h2{font-size:1.05rem;margin:24px 0 10px}h3{font-size:1.25rem;margin:6px 0 12px;color:#ffb020}h4{margin:14px 0 6px}
+.path{display:flex;flex-wrap:wrap;gap:12px}
+.node{width:62px;height:62px;border-radius:50%;border:0;background:#1c2759;color:#eef1ff;font:800 1.2rem system-ui;box-shadow:0 5px 0 #060a1d}
+.node.done{background:#22c55e;color:#04210f}.node.next{background:#ffb020;color:#1a1200}
+.top{display:flex;gap:12px;align-items:center;margin-bottom:16px}.top button{background:none;border:0;color:#9ba7d8;font-size:1.4rem}
+.track{flex:1;height:14px;background:#1c2759;border-radius:9px;overflow:hidden}.track i{display:block;height:100%;background:#22c55e;transition:width .35s}
+.card{background:#141d46;border-radius:16px;padding:14px;margin-bottom:12px}ul{padding-left:20px}li{margin:6px 0}
+td,th{border-bottom:1px solid #ffffff22;padding:7px;text-align:left;vertical-align:top;font-size:.9rem}table{border-collapse:collapse;width:100%}.scroll{overflow-x:auto}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#141d46;border:2px solid #ffffff22;border-radius:14px;padding:14px;margin-bottom:10px}
+.ok{border-color:#22c55e;background:#22c55e26}.bad{border-color:#ef4444;background:#ef444426}
+footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#0b1230;border-top:1px solid #ffffff1a;max-height:45vh;overflow:auto}
+.go{width:100%;border:0;border-radius:14px;padding:14px;font:800 1.05rem system-ui;background:#ffb020;color:#1a1200;margin-top:8px}
+</style></head><body><main id="m"></main>
+<script src="learn-data.js"></script><script>
+const T=['History','DoT and the Telecom Sector','Digital India and Infrastructure','National Initiatives','Secure Mobile Usage','Consumer Protection and Cybersecurity','5G and Next Generation','Indigenous Technology','BharatNet and Rural','Research and Innovation','Reforms and Spectrum','Satellite Communications'];
+const $=s=>document.querySelector(s),m=$('#m');
+let done;try{done=JSON.parse(localStorage.getItem('tqhub_learn'))||[]}catch(e){done=[]}
+const inl=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+function home(){let first=true;m.innerHTML='<h1>Learn</h1>'+T.map((t,i)=>`<h2>${i+1}. ${t}</h2><div class="path">${PATH[i+1].map((l,j)=>{const k=(i+1)+'.'+j,d=done.includes(k),n=!d&&first;if(n)first=false;return `<button class="node ${d?'done':n?'next':''}" data-k="${k}" aria-label="Lesson ${j+1}">${d?'✓':j+1}</button>`}).join('')}</div>`).join('');
+m.querySelectorAll('.node').forEach(b=>b.onclick=()=>lesson(b.dataset.k));scrollTo(0,0)}
+function card(c){let h=`<h3>${inl(c.h)}</h3><div class="card">`,u=[];const fl=()=>{if(u.length)h+='<ul>'+u.join('')+'</ul>';u=[]};
+c.n.forEach(x=>{if(x[0]=='t'){fl();h+=`<div class="scroll"><table><tr>${x[1].map(v=>`<th>${inl(v)}</th>`).join('')}</tr>${x[2].map(r=>`<tr>${r.map(v=>`<td>${inl(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}else if(x[0]=='s'){fl();h+=`<h4>${inl(x[1])}</h4>`}else u.push(`<li>${inl(x[1])}</li>`)});fl();return h+'</div>'}
+function lesson(key){const [d,j]=key.split('.'),queue=[];PATH[d][j].forEach(s=>{queue.push({teach:s.c});if(s.q)queue.push({q:s.q})});
+let i=0;const total=queue.length;let cleared=0;
+function show(){if(i>=queue.length){if(!done.includes(key)){done.push(key);try{localStorage.setItem('tqhub_learn',JSON.stringify(done))}catch(e){}}
+ m.innerHTML='<h1>Lesson complete 🎉</h1><footer><button class="go">Continue</button></footer>';$('.go').onclick=home;return}
+ const s=queue[i];m.innerHTML=`<div class="top"><button aria-label="Close lesson">✕</button><div class="track"><i style="width:${cleared/total*100}%"></i></div></div><div id="b"></div><footer></footer>`;
+ $('.top button').onclick=home;const b=$('#b'),f=$('footer');scrollTo(0,0);
+ const next=()=>{const g=document.createElement('button');g.className='go';g.textContent='Continue';g.onclick=()=>{i++;show()};f.appendChild(g)};
+ if(s.teach){b.innerHTML=s.teach.map(card).join('');cleared++;next();return}
+ const [q,o,a,ex]=s.q,order=o.map((_,k)=>k);if(!/above|both|these/i.test(o.join()))order.sort(()=>Math.random()-.5);
+ b.innerHTML=`<h3>${inl(q)}</h3>`+order.map(k=>`<button class="opt" data-k="${k}">${inl(o[k])}</button>`).join('');f.hidden=true;
+ b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{const right=+btn.dataset.k===a;b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===a)x.classList.add('ok')});
+  if(right)cleared++;else{btn.classList.add('bad');queue.push(s)}
+  navigator.vibrate&&navigator.vibrate(right?20:[60,40,60]);f.hidden=false;f.innerHTML=`<b>${right?'Correct!':'Not quite. This one will come back.'}</b><p>${inl(ex||'')}</p>`;next()})}
+show()}
+home();
+</script></body></html>

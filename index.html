@@ -30,7 +30,7 @@ nav a span{display:block;font-size:1.25rem}nav a.on{color:#ffb020;font-weight:70
 <main>
 <section id="home"><h1>Telecom Quiz</h1><p>The official booklet, domain by domain</p><div id="list"></div></section>
 <section id="reader" hidden><div class="bar"><a href="#home">‹ Back</a><b id="title"></b></div><div id="pages"></div></section>
-<iframe id="learn" data-src="telecom_quiz_game-5.html" title="Learn" hidden></iframe>
+<iframe id="learn" data-src="learn.html" title="Learn" hidden></iframe>
 <iframe id="quiz" data-src="TelecomquizArena.html" title="Quiz" hidden></iframe>
 <section id="profile" hidden></section>
 </main>
@@ -48,7 +48,7 @@ let timers=new Map();
 const io=new IntersectionObserver(es=>es.forEach(e=>{const p=+e.target.dataset.p;clearTimeout(timers.get(p));if(e.isIntersecting)timers.set(p,setTimeout(()=>{seen.add(p);set('tqhub_seen',[...seen])},3000))}),{threshold:.3});
 function read(i){const d=D[i];$('title').textContent=i<12?'Domain '+label(i):'Appendix '+label(i);let h='';for(let p=d[1];p<=d[2];p++)h+=`<div><img data-p="${p}" src="p-${String(p).padStart(2,'0')}.jpg" width="992" height="1403" alt="Booklet page ${p}"></div>`;$('pages').innerHTML=h;$('pages').querySelectorAll('img').forEach(m=>{io.observe(m);m.onclick=()=>m.classList.toggle('zoom')});$('reader').scrollTop=0}
 function profile(){const a=get('tq_exam_arena_v1',{}),n=get('tq2',{});const c=(v,t)=>`<div><b>${v}</b>${t}</div>`;
-$('profile').innerHTML=`<h1>Profile</h1><input id="nm" placeholder="Your name" aria-label="Your name"><h2>Booklet</h2><div class="stats">${c(D.reduce((s,d)=>s+done(d),0)+' / 57','pages viewed')}${c(D.slice(0,12).filter(d=>done(d)==d[2]-d[1]+1).length+' / 12','domains completed')}</div><h2>Quiz</h2><div class="stats">${c(Object.keys(a.stats||{}).length,'questions tried')}${c((a.mocks||[]).length,'mock tests')}${c(a.bestMock||0,'best mock score')}${c((a.flags||[]).length,'flagged')}</div><h2>Learn</h2><div class="stats">${c((n.ok||[]).length,'questions mastered')}${c((n.miss||[]).length,'to revise')}</div>`;
+$('profile').innerHTML=`<h1>Profile</h1><input id="nm" placeholder="Your name" aria-label="Your name"><h2>Booklet</h2><div class="stats">${c(D.reduce((s,d)=>s+done(d),0)+' / 57','pages viewed')}${c(D.slice(0,12).filter(d=>done(d)==d[2]-d[1]+1).length+' / 12','domains completed')}</div><h2>Quiz</h2><div class="stats">${c(Object.keys(a.stats||{}).length,'questions tried')}${c((a.mocks||[]).length,'mock tests')}${c(a.bestMock||0,'best mock score')}${c((a.flags||[]).length,'flagged')}</div><h2>Learn</h2><div class="stats">${c(n.length,'lessons completed')}</div>`;
 $('nm').value=get('tqhub_name','');$('nm').oninput=e=>set('tqhub_name',e.target.value)}
 function route(){const h=location.hash.slice(1)||'home',m=h.match(/^d(\d+)$/),v=m&&D[m[1]]?'reader':['learn','quiz','profile'].includes(h)?h:'home';
 io.disconnect();timers.forEach(clearTimeout);
