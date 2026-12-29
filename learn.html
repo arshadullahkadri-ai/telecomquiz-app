@@ -14,29 +14,45 @@ td,th{border-bottom:1px solid #ffffff22;padding:7px;text-align:left;vertical-ali
 .ok{border-color:#22c55e;background:#22c55e26}.bad{border-color:#ef4444;background:#ef444426}
 footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#0b1230;border-top:1px solid #ffffff1a;max-height:45vh;overflow:auto}
 .go{width:100%;border:0;border-radius:14px;padding:14px;font:800 1.05rem system-ui;background:#ffb020;color:#1a1200;margin-top:8px}
+.ban{background:#1c2759;border-radius:16px;padding:14px;margin:22px 0 8px}.ban b,.ban small{display:block}.ban small{color:#ffb020}
+.vine{position:relative}.vine svg{position:absolute;inset:0;width:100%;height:100%}.vine path{fill:none;stroke:#2f7d4a;stroke-width:6;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.vine .node{position:absolute;transform:translateX(-50%)}.node em{display:block;font:11px system-ui;position:absolute;left:0;right:0;bottom:4px}.leaf{position:absolute}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sel{border-color:#ffb020}
 </style></head><body><main id="m"></main>
-<script src="learn-data.js"></script><script>
+<script src="learn-data.js"></script><script src="learn-d1.js"></script><script>
 const T=['History','DoT and the Telecom Sector','Digital India and Infrastructure','National Initiatives','Secure Mobile Usage','Consumer Protection and Cybersecurity','5G and Next Generation','Indigenous Technology','BharatNet and Rural','Research and Innovation','Reforms and Spectrum','Satellite Communications'];
 const $=s=>document.querySelector(s),m=$('#m');
-let done;try{done=JSON.parse(localStorage.getItem('tqhub_learn'))||[]}catch(e){done=[]}
+let done,stars;const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+done=get('tqhub_learn',[]);stars=get('tqhub_stars',{});
 const inl=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
-function home(){let first=true;m.innerHTML='<h1>Learn</h1>'+T.map((t,i)=>`<h2>${i+1}. ${t}</h2><div class="path">${PATH[i+1].map((l,j)=>{const k=(i+1)+'.'+j,d=done.includes(k),n=!d&&first;if(n)first=false;return `<button class="node ${d?'done':n?'next':''}" data-k="${k}" aria-label="Lesson ${j+1}">${d?'✓':j+1}</button>`}).join('')}</div>`).join('');
-m.querySelectorAll('.node').forEach(b=>b.onclick=()=>lesson(b.dataset.k));scrollTo(0,0)}
+const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+const L1=D1.split('\n=\n').map(x=>x.replace(/^\/\/.*|const.*/g,'')).filter(x=>x.trim()).map(lv=>{const out=[];lv.trim().split('\n').forEach(l=>{if(l[0]=='#')out.push({teach:[{h:l.slice(2),n:[]}]});else if(l[0]=='-')out.at(-1).teach[0].n.push(['b',l.slice(2)]);else if(l!='=')out.push({t:l.split('|')})});return out});
+const LV={};for(let d=1;d<=12;d++)LV[d]=d==1?L1:PATH[d].map(l=>l.flatMap(s=>[{teach:s.c},...(s.q?[{t:['M',s.q[0],s.q[1][s.q[2]],...s.q[1].filter((_,i)=>i!=s.q[2])]}]:[])]));
+const key=(d,j)=>(d==1?'n':'')+d+'.'+j;
+function home(){let first=null;m.innerHTML='<h1>Learn</h1>'+T.map((t,i)=>{const d=i+1,n=LV[d].length+1,x=k=>50+30*Math.sin(k*1.25),crown=done.includes('c'+d);
+const path=Array.from({length:n},(_,k)=>`${k?'L':'M'}${x(k)} ${k*96+40}`).join(' ');
+return `<div class="ban"><small>Domain ${d}</small><b>${t}</b></div><div class="vine" style="height:${n*96}px"><svg viewBox="0 0 100 ${n*96}" preserveAspectRatio="none"><path d="${path}"/></svg>`+Array.from({length:n},(_,k)=>{const cp=k==n-1,id=cp?'c'+d:key(d,k),ok=done.includes(id);let cls=ok?'done':'';if(!ok&&!first){first=id;cls='next'}
+return `<span class="leaf" style="top:${k*96+55}px;left:${x(k)>50?x(k)-27:x(k)+22}%">🍃</span><button class="node ${cls}" style="top:${k*96+8}px;left:${x(k)}%" data-d="${d}" data-k="${k}" data-id="${id}">${cp?'👑':k+1}<em>${ok&&!cp?'★'.repeat(stars[id]||1):''}</em></button>`}).join('')+'</div>'}).join('')+(first?'<footer><button class="go">Continue</button></footer>':'');
+m.querySelectorAll('.node').forEach(b=>b.onclick=()=>lesson(+b.dataset.d,+b.dataset.k));const g=$('.go');if(g)g.onclick=()=>m.querySelector('.next').scrollIntoView({block:'center',behavior:'smooth'})}
 function card(c){let h=`<h3>${inl(c.h)}</h3><div class="card">`,u=[];const fl=()=>{if(u.length)h+='<ul>'+u.join('')+'</ul>';u=[]};
 c.n.forEach(x=>{if(x[0]=='t'){fl();h+=`<div class="scroll"><table><tr>${x[1].map(v=>`<th>${inl(v)}</th>`).join('')}</tr>${x[2].map(r=>`<tr>${r.map(v=>`<td>${inl(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}else if(x[0]=='s'){fl();h+=`<h4>${inl(x[1])}</h4>`}else u.push(`<li>${inl(x[1])}</li>`)});fl();return h+'</div>'}
-function lesson(key){const [d,j]=key.split('.'),queue=[];PATH[d][j].forEach(s=>{queue.push({teach:s.c});if(s.q)queue.push({q:s.q})});
-let i=0;const total=queue.length;let cleared=0;
-function show(){if(i>=queue.length){if(!done.includes(key)){done.push(key);try{localStorage.setItem('tqhub_learn',JSON.stringify(done))}catch(e){}}
- m.innerHTML='<h1>Lesson complete 🎉</h1><footer><button class="go">Continue</button></footer>';$('.go').onclick=home;return}
- const s=queue[i];m.innerHTML=`<div class="top"><button aria-label="Close lesson">✕</button><div class="track"><i style="width:${cleared/total*100}%"></i></div></div><div id="b"></div><footer></footer>`;
- $('.top button').onclick=home;const b=$('#b'),f=$('footer');scrollTo(0,0);
- const next=()=>{const g=document.createElement('button');g.className='go';g.textContent='Continue';g.onclick=()=>{i++;show()};f.appendChild(g)};
- if(s.teach){b.innerHTML=s.teach.map(card).join('');cleared++;next();return}
- const [q,o,a,ex]=s.q,order=o.map((_,k)=>k);if(!/above|both|these/i.test(o.join()))order.sort(()=>Math.random()-.5);
- b.innerHTML=`<h3>${inl(q)}</h3>`+order.map(k=>`<button class="opt" data-k="${k}">${inl(o[k])}</button>`).join('');f.hidden=true;
- b.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{const right=+btn.dataset.k===a;b.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(+x.dataset.k===a)x.classList.add('ok')});
-  if(right)cleared++;else{btn.classList.add('bad');queue.push(s)}
-  navigator.vibrate&&navigator.vibrate(right?20:[60,40,60]);f.hidden=false;f.innerHTML=`<b>${right?'Correct!':'Not quite. This one will come back.'}</b><p>${inl(ex||'')}</p>`;next()})}
+function lesson(d,j){const cp=j==LV[d].length,id=cp?'c'+d:key(d,j),queue=cp?mix(LV[d].flat().filter(s=>s.t)).slice(0,15):[...LV[d][j]];
+let i=0,right=0,wrong=0;const total=queue.length;
+function show(){if(i>=queue.length){const pass=!cp||right/total>=.8;if(pass){if(!done.includes(id))done.push(id);stars[id]=Math.max(stars[id]||0,wrong==0?3:wrong<3?2:1);put('tqhub_learn',done);put('tqhub_stars',stars)}
+m.innerHTML=`<h1>${cp?(pass?'Crown earned 👑':'Not yet'):'Level complete 🎉'}</h1><p>${cp?right+' of '+total+' correct (80% needed)':''}</p><footer><button class="go">Continue</button></footer>`;$('.go').onclick=home;return}
+const s=queue[i];m.innerHTML=`<div class="top"><button aria-label="Close">✕</button><div class="track"><i style="width:${i/queue.length*100}%"></i></div></div><div id="b"></div><footer hidden></footer>`;$('.top button').onclick=home;const b=$('#b'),f=$('footer');scrollTo(0,0);
+const next=html=>{f.hidden=false;f.innerHTML=html+'<button class="go">Continue</button>';f.lastChild.onclick=()=>{i++;show()}};
+if(s.teach){b.innerHTML=s.teach.map(card).join('');right++;right--;next('');return}
+const [type,q,...r]=s.t;
+const end=(ok,ans)=>{b.querySelectorAll('button').forEach(x=>x.disabled=true);if(ok)right++;else{wrong++;if(!cp)queue.push(s)}navigator.vibrate&&navigator.vibrate(ok?20:[60,40,60]);next(`<b>${ok?'Correct!':'Not quite.'}</b><p>${ok?'':'Answer: '+inl(ans)}</p>`)};
+const btn=(t,v)=>`<button class="opt" data-v="${inl(v).replace(/"/g,'&quot;')}">${inl(t)}</button>`;
+const taps=fn=>b.querySelectorAll('.opt').forEach(x=>x.onclick=()=>fn(x));
+if(type=='P'){const p=q.split(';').map(v=>v.split('='));let sel,left=p.length,miss=false;b.innerHTML='<h3>Match the pairs</h3><div class="pair"><div>'+mix(p).map(v=>btn(v[0],'a'+p.indexOf(v))).join('')+'</div><div>'+mix(p).map(v=>btn(v[1],'b'+p.indexOf(v))).join('')+'</div></div>';
+taps(x=>{const v=x.dataset.v;if(!sel||sel.dataset.v[0]==v[0]){sel&&sel.classList.remove('sel');sel=x;x.classList.add('sel');return}sel.classList.remove('sel');if(sel.dataset.v.slice(1)==v.slice(1)){[sel,x].forEach(e=>{e.classList.add('ok');e.disabled=true});if(!--left)end(!miss,p.map(v=>v.join(' → ')).join(', '))}else{miss=true;x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),500)}sel=null})}
+else if(type=='O'){const it=r[0].split(';'),got=[];b.innerHTML=`<h3>${inl(q)}: tap in order</h3>`+mix(it).map(v=>btn(v,it.indexOf(v))).join('');
+taps(x=>{got.push(+x.dataset.v);x.disabled=true;x.insertAdjacentText('afterbegin',got.length+'. ');if(got.length==it.length)end(got.every((v,k)=>v==k),it.join(' → '))})}
+else{const tf=type=='Y'||type=='N',a=tf?(type=='Y'?'True':'False'):r[0],o=tf?['True','False']:mix(r);b.innerHTML=`<h3>${tf?'True or false?<br>':''}${inl(q)}</h3>`+o.map((v,k)=>btn(v,v==a?1:0)).join('');
+taps(x=>{const ok=x.dataset.v=='1';x.classList.add(ok?'ok':'bad');b.querySelector('[data-v="1"]').classList.add('ok');end(ok,a)})}}
 show()}
 home();
 </script></body></html>
