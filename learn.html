@@ -19,16 +19,16 @@ footer{position:fixed;left:0;right:0;bottom:0;padding:12px 16px;background:#0b12
 .vine .node{position:absolute;transform:translateX(-50%)}.node em{display:block;font:11px system-ui;position:absolute;left:0;right:0;bottom:4px}.leaf{position:absolute}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.sel{border-color:#ffb020}
 </style></head><body><main id="m"></main>
-<script src="learn-data.js"></script><script src="learn-d1.js"></script><script>
+<script src="learn-data.js"></script><script src="learn-d1.js"></script><script src="learn-d2.js"></script><script>
 const T=['History','DoT and the Telecom Sector','Digital India and Infrastructure','National Initiatives','Secure Mobile Usage','Consumer Protection and Cybersecurity','5G and Next Generation','Indigenous Technology','BharatNet and Rural','Research and Innovation','Reforms and Spectrum','Satellite Communications'];
 const $=s=>document.querySelector(s),m=$('#m');
 let done,stars;const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 done=get('tqhub_learn',[]);stars=get('tqhub_stars',{});
 const inl=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
 const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-const L1=D1.split('\n=\n').map(x=>x.replace(/^\/\/.*|const.*/g,'')).filter(x=>x.trim()).map(lv=>{const out=[];lv.trim().split('\n').forEach(l=>{if(l[0]=='#')out.push({teach:[{h:l.slice(2),n:[]}]});else if(l[0]=='-')out.at(-1).teach[0].n.push(['b',l.slice(2)]);else if(l!='=')out.push({t:l.split('|')})});return out});
-const LV={};for(let d=1;d<=12;d++)LV[d]=d==1?L1:PATH[d].map(l=>l.flatMap(s=>[{teach:s.c},...(s.q?[{t:['M',s.q[0],s.q[1][s.q[2]],...s.q[1].filter((_,i)=>i!=s.q[2])]}]:[])]));
-const key=(d,j)=>(d==1?'n':'')+d+'.'+j;
+const parse=S=>S.split('\n=\n').map(x=>x.replace(/^\/\/.*|const.*/g,'')).filter(x=>x.trim()).map(lv=>{const out=[];lv.trim().split('\n').forEach(l=>{if(l[0]=='#')out.push({teach:[{h:l.slice(2),n:[]}]});else if(l[0]=='-')out.at(-1).teach[0].n.push(['b',l.slice(2)]);else if(l!='=')out.push({t:l.split('|')})});return out});
+const L1=parse(D1),N=[0,L1,parse(D2),parse(D3)];const LV={};for(let d=1;d<=12;d++)LV[d]=N[d]?N[d]:PATH[d].map(l=>l.flatMap(s=>[{teach:s.c},...(s.q?[{t:['M',s.q[0],s.q[1][s.q[2]],...s.q[1].filter((_,i)=>i!=s.q[2])]}]:[])]));
+const key=(d,j)=>(d<=3?'n':'')+d+'.'+j;
 function home(){let first=null;m.innerHTML='<h1>Learn</h1>'+T.map((t,i)=>{const d=i+1,n=LV[d].length+1,x=k=>50+30*Math.sin(k*1.25),crown=done.includes('c'+d);
 const path=Array.from({length:n},(_,k)=>`${k?'L':'M'}${x(k)} ${k*96+40}`).join(' ');
 return `<div class="ban"><small>Domain ${d}</small><b>${t}</b></div><div class="vine" style="height:${n*96}px"><svg viewBox="0 0 100 ${n*96}" preserveAspectRatio="none"><path d="${path}"/></svg>`+Array.from({length:n},(_,k)=>{const cp=k==n-1,id=cp?'c'+d:key(d,k),ok=done.includes(id);let cls=ok?'done':'';if(!ok&&!first){first=id;cls='next'}
@@ -36,7 +36,7 @@ return `<span class="leaf" style="top:${k*96+55}px;left:${x(k)>50?x(k)-27:x(k)+2
 m.querySelectorAll('.node').forEach(b=>b.onclick=()=>lesson(+b.dataset.d,+b.dataset.k));const g=$('.go');if(g)g.onclick=()=>m.querySelector('.next').scrollIntoView({block:'center',behavior:'smooth'})}
 function card(c){let h=`<h3>${inl(c.h)}</h3><div class="card">`,u=[];const fl=()=>{if(u.length)h+='<ul>'+u.join('')+'</ul>';u=[]};
 c.n.forEach(x=>{if(x[0]=='t'){fl();h+=`<div class="scroll"><table><tr>${x[1].map(v=>`<th>${inl(v)}</th>`).join('')}</tr>${x[2].map(r=>`<tr>${r.map(v=>`<td>${inl(v)}</td>`).join('')}</tr>`).join('')}</table></div>`}else if(x[0]=='s'){fl();h+=`<h4>${inl(x[1])}</h4>`}else u.push(`<li>${inl(x[1])}</li>`)});fl();return h+'</div>'}
-function lesson(d,j){const cp=j==LV[d].length,id=cp?'c'+d:key(d,j),queue=cp?mix(LV[d].flat().filter(s=>s.t)).slice(0,15):[...LV[d][j]];
+function lesson(d,j){const cp=j==LV[d].length,id=cp?'c'+d:key(d,j),queue=cp?mix(LV[d].flat().filter(s=>s.t)).slice(0,15):[...LV[d][j],...mix(LV[d].slice(0,j).flat().filter(s=>s.t)).slice(0,2)];
 let i=0,right=0,wrong=0;const total=queue.length;
 function show(){if(i>=queue.length){const pass=!cp||right/total>=.8;if(pass){if(!done.includes(id))done.push(id);stars[id]=Math.max(stars[id]||0,wrong==0?3:wrong<3?2:1);put('tqhub_learn',done);put('tqhub_stars',stars)}
 m.innerHTML=`<h1>${cp?(pass?'Crown earned 👑':'Not yet'):'Level complete 🎉'}</h1><p>${cp?right+' of '+total+' correct (80% needed)':''}</p><footer><button class="go">Continue</button></footer>`;$('.go').onclick=home;return}
