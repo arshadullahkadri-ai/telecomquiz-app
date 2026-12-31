@@ -18972,12 +18972,21 @@ render();
 .tmr.mid b{--c:#ffb020}.tmr.low b{--c:#ef4444}
 
 /* ===== TABLET: FULL SCREEN + 2x2 OPTION BOXES ===== */
+/* ===== TABLET: FULL SCREEN + 2x2 OPTION BOXES ===== */
+.opt {
+  padding: 18px 18px;
+  font-size: 1.05rem;
+  border-width: 2px;
+  margin: 0;
+  height: auto !important; /* <-- Fixes the giant stretching boxes */
+}
+
 @media (min-width: 700px) {
   .card {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 14px;
-    align-items: stretch;
+    align-items: start; /* <-- Keeps rows compact instead of stretching */
   }
   /* Keep question, tags, feedback & buttons spanning full width */
   .card > *:not(.opt) {
