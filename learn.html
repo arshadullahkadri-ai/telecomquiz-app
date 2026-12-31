@@ -26,19 +26,19 @@ footer.good{background:#0f3d25}footer.no{background:#4a161b}footer p{margin:4px 
 .blank{display:inline-block;min-width:80px;border-bottom:3px solid #ffb020}dialog{margin:auto auto 0;width:100%;max-width:100%;background:#1c2759;color:inherit;border:0;border-radius:24px 24px 0 0;padding:22px}dialog::backdrop{background:#000a}
 .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}.sum div{background:#141d46;border-radius:14px;padding:12px;text-align:center}.sum b{display:block;font-size:1.4rem;color:#ffb020}
 </style></head><body><main id="m"></main>
-<script src="learn-d1.js"></script><script src="learn-d2.js"></script><script src="learn-d9.js"></script><script src="learn-d4.js"></script><script>
+<script src="learn-d1.js"></script><script src="learn-d2.js"></script><script src="learn-d9.js"></script><script src="learn-d4.js"></script><script src="learn-h12.js"></script><script>
 const T=['History','DoT and the Telecom Sector','Digital India and Infrastructure','National Initiatives','Secure Mobile Usage','Consumer Protection and Cybersecurity','5G and Next Generation','Indigenous Technology','BharatNet and Rural','Research and Innovation','Reforms and Spectrum','Satellite Communications'];
 const $=s=>document.querySelector(s),m=$('#m');
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let done=get('tqhub_learn',[]).filter(k=>/^[xc]/.test(k)),stars=get('tqhub_stars',{});
 const inl=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const mix=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
-const RAW=[D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,D12];
+const RAW=[D1,D2,D3,D4,D5,D6,D7,D8,D9,D10,D11,H12];
 const NUM=/\*?\d[\d,.–]*\*?#?(?:\s?(?:%|W\/kg|W\/m²|GHz|MHz|km|kbps|Gbps|Mbps|lakh|crore|days|hours|years|digits|bits))?/g;
 const NAME=/\b(?:[A-Z][a-z]*[A-Z][\w-]*|[A-Z]{2,}[\w-]*|[A-Z][a-z]+(?:[ -](?:of |u )?[A-Z][\w'-]+)+)/g;
 const cands=f=>[...(f.match(NAME)||[]),...(f.match(NUM)||[]).map(x=>x.trim().replace(/[.,]$/,''))].filter(x=>x.length>1);
 const isN=x=>/^[*]?\d/.test(x),unit=x=>x.replace(/[\d,.–*#\s]/g,'');
-const LV={},ALL=[];let nofact=0;
+const HAND={12:1};const LV={},ALL=[];let nofact=0;
 RAW.forEach((S,di)=>{const d=di+1,lv=S.split('\n=\n').filter(x=>x.trim()).map(t=>{const cards=[],tasks=[];t.trim().split('\n').forEach(l=>{if(l[0]=='#')cards.push({h:l.slice(2),f:[]});else if(l[0]=='-')cards.at(-1).f.push(...l.slice(2).split('; ').map(x=>x[0].toUpperCase()+x.slice(1)));else if(l.includes('|'))tasks.push(l.split('|'))});return{cards,tasks}});
 const pool=[...new Set(lv.flatMap(l=>l.cards.flatMap(c=>c.f.flatMap(cands))))];ALL.push(...pool);
 const words=f=>(f.match(/[A-Za-z][A-Za-z-]{4,}/g)||[]).filter(w=>!/^(about|after|under|other|their|there|which|where|while|these|those|through|between|without|within|every|first|later|using|called)$/i.test(w));
@@ -46,10 +46,11 @@ const wpool=[...new Set(lv.flatMap(l=>l.cards.flatMap(c=>c.f.flatMap(words))).ma
 const cloze=(f,h)=>{const c=cands(f);if(!c.length){const a=words(f).sort((x,y)=>y.length-x.length)[0];if(!a){nofact++;return}return{t:['C',f.replace(a,'____'),a.toLowerCase(),...mix(wpool.filter(w=>!f.toLowerCase().includes(w))).slice(0,3)],h,full:f}}const a=c.find(x=>/^\d{4}|%/.test(x))||c[0];
 let w=pool.filter(x=>x!=a&&isN(x)==isN(a)&&!f.includes(x));const same=w.filter(x=>unit(x)==unit(a));if(isN(a)&&same.length>2)w=same;if(w.length<3)w=ALL.filter(x=>x!=a&&isN(x)==isN(a)&&!f.includes(x));
 return{t:['C',f.replace(a,'____'),a,...mix(w).slice(0,3)],h,full:f}};
-LV[d]=[];lv.forEach(l=>{let steps=[],n=0;l.cards.forEach(c=>{if(n&&n+c.f.length>8){LV[d].push({steps,title:steps[0].h});steps=[];n=0}n+=c.f.length;
+LV[d]=[];if(HAND[d]){LV[d]=S.split('\n=\n').filter(x=>x.trim()).map(t=>{const steps=[];let h;t.trim().split('\n').forEach(l=>{if(l[0]=='#'){h=l.slice(2);steps.push({h,teach:[]})}else if(l[0]=='-')steps.findLast(s=>s.teach).teach.push(l.slice(2));else steps.push({t:l.split('|'),h})});return{steps,title:steps[0].h}});return}
+lv.forEach(l=>{let steps=[],n=0;l.cards.forEach(c=>{if(n&&n+c.f.length>8){LV[d].push({steps,title:steps[0].h});steps=[];n=0}n+=c.f.length;
 for(let i=0;i<c.f.length;i+=2){const pair=c.f.slice(i,i+2);steps.push({h:c.h,teach:pair});mix(pair).forEach(f=>{const q=cloze(f,c.h);if(q)steps.push(q)})}});
 l.tasks.forEach(t=>steps.push({t,h:'Final check'}));LV[d].push({steps,title:steps[0].h})})});
-const key=(d,j)=>'x'+d+'.'+j;
+const key=(d,j)=>'x'+d+(HAND[d]?'h':'')+'.'+j;
 function home(){let first=null;m.innerHTML='<h1>Learn</h1>'+T.map((t,i)=>{const d=i+1,n=LV[d].length+1,x=k=>50+30*Math.sin(k*1.25),got=LV[d].filter((_,k)=>done.includes(key(d,k))).length;
 const path=Array.from({length:n},(_,k)=>`${k?'L':'M'}${x(k)} ${k*96+40}`).join(' ');
 return `<div class="ban"><small>Domain ${d} · ${got}/${n-1} levels</small><b>${t}</b></div><div class="vine" style="height:${n*96}px"><svg viewBox="0 0 100 ${n*96}" preserveAspectRatio="none"><path d="${path}"/></svg>`+Array.from({length:n},(_,k)=>{const cp=k==n-1,id=cp?'c'+d:key(d,k),ok=done.includes(id);let c=ok?'done':'';if(!ok&&!first){first=id;c='next'}
@@ -69,10 +70,17 @@ const [type,q,...r]=s.t;go().disabled=true;
 const end=(ok,ans)=>{b.querySelectorAll('button').forEach(x=>x.disabled=true);if(ok){right++;run++}else{wrong++;run=0;if(!cp)queue.push(s)}navigator.vibrate&&navigator.vibrate(ok?20:[60,40,60]);
 f.className=ok?'good':'no';f.innerHTML=`<b>${ok?['Correct!','Great!','Well done!'][right%3]:'Not quite. It will come back.'}</b><p>${s.full?inl(s.full):ok?'':'Answer: '+inl(ans)}</p><button class="go">Continue</button>`;if(cp&&!ok)f.querySelector('b').textContent='Not quite.';go().onclick=adv};
 const btn=(t,v)=>`<button class="opt" data-v="${inl(v)}">${inl(t)}</button>`,taps=fn=>b.querySelectorAll('.opt').forEach(x=>x.onclick=()=>fn(x));
-if(type=='P'){const p=q.split(';').map(v=>v.split('='));let sel,left=p.length,miss=false;go().hidden=true;b.innerHTML='<h3>Match the pairs</h3><div class="pair"><div>'+mix(p).map(v=>btn(v[0],'a'+p.indexOf(v))).join('')+'</div><div>'+mix(p).map(v=>btn(v[1],'b'+p.indexOf(v))).join('')+'</div></div>';
-taps(x=>{const v=x.dataset.v;if(!sel||sel.dataset.v[0]==v[0]){sel&&sel.classList.remove('sel');sel=x;x.classList.add('sel');return}sel.classList.remove('sel');if(sel.dataset.v.slice(1)==v.slice(1)){[sel,x].forEach(e=>{e.classList.add('ok');e.disabled=true});if(!--left)end(!miss,p.map(v=>v.join(' → ')).join(', '))}else{miss=true;x.classList.add('bad');setTimeout(()=>x.classList.remove('bad'),500)}sel=null})}
-else if(type=='O'){const it=r[0].split(';');let got=[];b.innerHTML=`<h3>${inl(q)}: tap in order</h3>`+mix(it).map(v=>btn(v,it.indexOf(v))).join('');
-taps(x=>{got.push(+x.dataset.v);x.disabled=true;x.classList.add('sel');x.insertAdjacentText('afterbegin',got.length+'. ');if(got.length==it.length){go().disabled=false;go().onclick=()=>end(got.every((v,k)=>v==k),it.join(' → '))}})}
+if(type=='P'){const p=q.split(';').map(v=>v.split('=')),L=mix(p.map((_,k)=>k)),Rr=mix(p.map((_,k)=>k));let link={},sel=null;
+b.innerHTML='<h3>Match the pairs</h3><p>Tap a matched item to undo it.</p><div class="pair"><div>'+L.map(k=>btn(p[k][0],'a'+k)).join('')+'</div><div>'+Rr.map(k=>btn(p[k][1],'b'+k)).join('')+'</div></div>';
+const el=v=>b.querySelector(`[data-v="${v}"]`);
+const draw=()=>{b.querySelectorAll('.opt').forEach(x=>{const v=x.dataset.v,k=+v.slice(1),n=Object.keys(link).findIndex(a=>v[0]=='a'?+a==k:link[a]==k);x.textContent=(n<0?'':'['+(n+1)+'] ')+p[k][v[0]=='a'?0:1];x.classList.toggle('sel',n>=0||x==sel)});go().disabled=Object.keys(link).length<p.length};
+taps(x=>{const v=x.dataset.v,k=+v.slice(1),old=Object.keys(link).find(a=>v[0]=='a'?+a==k:link[a]==k);
+if(old!==undefined){delete link[old];sel=null}else if(!sel||sel.dataset.v[0]==v[0])sel=x;else{const s0=+sel.dataset.v.slice(1);link[v[0]=='a'?k:s0]=v[0]=='a'?s0:k;sel=null}draw()});
+go().onclick=()=>end(p.every((_,k)=>p[link[k]][1]==p[k][1]),p.map(v=>v.join(' → ')).join(', '))}
+else if(type=='O'){const it=r[0].split(';');let got=[];b.innerHTML=`<h3>${inl(q)}</h3><p>Tap in order. Tap a chosen item again to undo it.</p>`+mix(it.map((_,k)=>k)).map(k=>btn(it[k],k)).join('')+'<button class="rs" style="background:none;border:0;color:#ffb020;font:700 1rem system-ui;padding:8px">↺ Reset</button>';
+const draw=()=>{b.querySelectorAll('.opt').forEach(x=>{const n=got.indexOf(+x.dataset.v);x.textContent=(n<0?'':n+1+'. ')+it[+x.dataset.v];x.classList.toggle('sel',n>=0)});go().disabled=got.length<it.length};
+taps(x=>{const v=+x.dataset.v,n=got.indexOf(v);if(n<0)got.push(v);else got.splice(n,1);draw()});b.querySelector('.rs').onclick=()=>{got=[];draw()};
+go().onclick=()=>{b.querySelector('.rs').disabled=true;end(got.every((v,k)=>v==k),it.join(' → '))}}
 else{const tf=type=='Y'||type=='N',a=tf?(type=='Y'?'True':'False'):r[0],o=tf?['True','False']:mix(r);let pick;
 b.innerHTML=`<h3>${tf?'True or false?<br>':type=='C'?'Fill the blank<br>':''}${inl(q).replace('____','<span class="blank"></span>')}</h3>`+o.map(v=>btn(v,v==a?1:0)).join('');
 taps(x=>{pick=x;b.querySelectorAll('.opt').forEach(y=>y.classList.toggle('sel',y==x));const bl=b.querySelector('.blank');if(bl)bl.textContent=x.textContent;go().disabled=false});
