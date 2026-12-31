@@ -18958,18 +18958,32 @@ render();
 </script>
 <style>
 .hd,.tabs,.kb-hint{display:none}
-.w{padding:16px 16px 40px}
+.w{max-width:100%!important;padding:16px 28px 40px}
 .big{display:flex;align-items:center;gap:16px;width:100%;text-align:left;font:inherit;color:var(--tx);background:var(--sf);border:0;border-radius:20px;padding:20px;margin-bottom:12px;box-shadow:0 5px 0 #0003}
 .big:active{transform:translateY(3px);box-shadow:none}
 .big i{font-style:normal;font-size:2rem}.big b{display:block;font-size:1.2rem}.big small{display:block;color:var(--mut)}
 .big.hero{background:#ffb020;color:#1a1200;padding:28px 20px}.big.hero small{color:#1a1200}
 .back{background:none;border:0;color:var(--acc);font:700 1rem system-ui;padding:4px 0 14px}
-.opt{padding:17px 14px;font-size:1.05rem;border-width:2px}
-.q{font-size:1.25rem;line-height:1.45}
+.opt{padding:18px 18px;font-size:1.05rem;border-width:2px;margin:0;height:100%}
+.q{font-size:1.25rem;line-height:1.45;margin-bottom:18px}
 .prog .track{height:13px}.prog .track i{background:#22c55e}
 .tmr{justify-content:center}.tmr .track{display:none}
 .tmr b{--c:var(--ok);width:66px;height:66px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--bg) 58%,transparent 60%),conic-gradient(var(--c) calc(var(--p,100)*1%),var(--sf2) 0)}
 .tmr.mid b{--c:#ffb020}.tmr.low b{--c:#ef4444}
+
+/* ===== TABLET: FULL SCREEN + 2x2 OPTION BOXES ===== */
+@media (min-width: 700px) {
+  .card {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+  /* Keep question, tags, feedback & buttons spanning full width */
+  .card > *:not(.opt) {
+    grid-column: 1 / -1;
+  }
+}
 </style>
 <script>
 let VIEW='home';
